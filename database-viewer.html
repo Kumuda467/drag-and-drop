@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormCraft Pro - Database Viewer</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-card i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stat-card h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+            color: var(--text-primary);
+        }
+        
+        .stat-card p {
+            color: var(--text-muted);
+            margin: 0;
+        }
+        
+        .data-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .data-section h2 {
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        .data-table th,
+        .data-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .data-table th {
+            background: var(--bg-secondary);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .data-table td {
+            color: var(--text-secondary);
+        }
+        
+        .data-table tr:hover {
+            background: var(--bg-secondary);
+        }
+        
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .status-active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-inactive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .status-expired {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .btn-refresh {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-refresh:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+        }
+        
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <header style="text-align: center; margin-bottom: 3rem;">
+            <h1><i class="fas fa-database"></i> FormCraft Pro Database Viewer</h1>
+            <p>View and manage your database records</p>
+            <button class="btn-refresh" onclick="loadDashboard()">
+                <i class="fas fa-sync-alt"></i> Refresh Data
+            </button>
+        </header>
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="loading">Loading statistics...</div>
+        </div>
+
+        <!-- Recent Users -->
+        <div class="data-section">
+            <h2><i class="fas fa-users"></i> Recent Users</h2>
+            <div id="usersTable">
+                <div class="loading">Loading users...</div>
+            </div>
+        </div>
+
+        <!-- Recent Forms -->
+        <div class="data-section">
+            <h2><i class="fas fa-file-alt"></i> Recent Forms</h2>
+            <div id="formsTable">
+                <div class="loading">Loading forms...</div>
+            </div>
+        </div>
+
+        <!-- Recent Submissions -->
+        <div class="data-section">
+            <h2><i class="fas fa-paper-plane"></i> Recent Submissions</h2>
+            <div id="submissionsTable">
+                <div class="loading">Loading submissions...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:3000/api';
+        let currentUser = null;
+
+        // Check authentication
+        async function checkAuth() {
+            const token = localStorage.getItem('formBuilderToken');
+            if (!token) {
+                alert('Please login first');
+                window.location.href = 'index.html';
+                return false;
+            }
+            currentUser = { token };
+            return true;
+        }
+
+        // Load dashboard data
+        async function loadDashboard() {
+            if (!await checkAuth()) return;
+
+            try {
+                // Load statistics
+                await loadStats();
+                
+                // Load recent data
+                await loadUsers();
+                await loadForms();
+                await loadSubmissions();
+                
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                showError('Failed to load dashboard data');
+            }
+        }
+
+        // Load statistics
+        async function loadStats() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/dashboard`, {
+                    headers: {
+                        'Authorization': `Bearer ${currentUser.token}`,
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const stats = data.data.stats;
+                    document.getElementById('statsGrid').innerHTML = `
+                        <div class="stat-card">
+                            <i class="fas fa-users"></i>
+                            <h3>${stats.totalUsers}</h3>
+                            <p>Total Users</p>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-file-alt"></i>
+                            <h3>${stats.totalForms}</h3>
+                            <p>Total Forms</p>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-paper-plane"></i>
+                            <h3>${stats.totalSubmissions}</h3>
+                            <p>Total Submissions</p>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-key"></i>
+                            <h3>${stats.activeSessions}</h3>
+                            <p>Active Sessions</p>
+                        </div>
+                    `;
+                } else {
+                    showError('Failed to load statistics');
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+                showError('Failed to load statistics');
+            }
+        }
+
+        // Load users
+        async function loadUsers() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/users`, {
+                    headers: {
+                        'Authorization': `Bearer ${currentUser.token}`,
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const users = data.data.users.slice(0, 10); // Show only first 10
+                    document.getElementById('usersTable').innerHTML = `
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Status</th>
+                                    <th>Last Login</th>
+                                    <th>Created</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${users.map(user => `
+                                    <tr>
+                                        <td>${user.id}</td>
+                                        <td>${user.name}</td>
+                                        <td>${user.email}</td>
+                                        <td>
+                                            <span class="status-badge ${user.is_active ? 'status-active' : 'status-inactive'}">
+                                                ${user.is_active ? 'Active' : 'Inactive'}
+                                            </span>
+                                        </td>
+                                        <td>${user.last_login ? new Date(user.last_login).toLocaleDateString() : 'Never'}</td>
+                                        <td>${new Date(user.created_at).toLocaleDateString()}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                } else {
+                    showError('Failed to load users');
+                }
+            } catch (error) {
+                console.error('Error loading users:', error);
+                showError('Failed to load users');
+            }
+        }
+
+        // Load forms
+        async function loadForms() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/forms`, {
+                    headers: {
+                        'Authorization': `Bearer ${currentUser.token}`,
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const forms = data.data.forms.slice(0, 10); // Show only first 10
+                    document.getElementById('formsTable').innerHTML = `
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Title</th>
+                                    <th>Owner</th>
+                                    <th>Visibility</th>
+                                    <th>Submissions</th>
+                                    <th>Status</th>
+                                    <th>Updated</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${forms.map(form => `
+                                    <tr>
+                                        <td>${form.id}</td>
+                                        <td>${form.title}</td>
+                                        <td>${form.owner_name}</td>
+                                        <td>
+                                            <span class="status-badge ${form.is_public ? 'status-active' : 'status-inactive'}">
+                                                ${form.is_public ? 'Public' : 'Private'}
+                                            </span>
+                                        </td>
+                                        <td>${form.submission_count}</td>
+                                        <td>
+                                            <span class="status-badge ${form.is_active ? 'status-active' : 'status-inactive'}">
+                                                ${form.is_active ? 'Active' : 'Inactive'}
+                                            </span>
+                                        </td>
+                                        <td>${new Date(form.updated_at).toLocaleDateString()}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                } else {
+                    showError('Failed to load forms');
+                }
+            } catch (error) {
+                console.error('Error loading forms:', error);
+                showError('Failed to load forms');
+            }
+        }
+
+        // Load submissions
+        async function loadSubmissions() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/submissions`, {
+                    headers: {
+                        'Authorization': `Bearer ${currentUser.token}`,
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const submissions = data.data.submissions.slice(0, 10); // Show only first 10
+                    document.getElementById('submissionsTable').innerHTML = `
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Form</th>
+                                    <th>Owner</th>
+                                    <th>Fields</th>
+                                    <th>IP Address</th>
+                                    <th>Submitted</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${submissions.map(submission => `
+                                    <tr>
+                                        <td>${submission.id}</td>
+                                        <td>${submission.form_title}</td>
+                                        <td>${submission.owner_name}</td>
+                                        <td>${submission.field_count}</td>
+                                        <td>${submission.ip_address}</td>
+                                        <td>${new Date(submission.submitted_at).toLocaleDateString()}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                } else {
+                    showError('Failed to load submissions');
+                }
+            } catch (error) {
+                console.error('Error loading submissions:', error);
+                showError('Failed to load submissions');
+            }
+        }
+
+        // Show error message
+        function showError(message) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error';
+            errorDiv.textContent = message;
+            document.querySelector('.admin-container').insertBefore(errorDiv, document.querySelector('.stats-grid'));
+            
+            setTimeout(() => {
+                errorDiv.remove();
+            }, 5000);
+        }
+
+        // Load dashboard on page load
+        document.addEventListener('DOMContentLoaded', loadDashboard);
+    </script>
+</body>
+</html>
+
+

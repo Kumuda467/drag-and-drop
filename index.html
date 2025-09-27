@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormCraft Pro - Drag & Drop Form Builder</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Authentication Pages -->
+    <div id="authContainer" class="auth-container">
+        <!-- Login Page -->
+        <div id="loginPage" class="auth-page active">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <div class="logo">
+                        <i class="fas fa-magic"></i>
+                        <span>FormCraft Pro</span>
+                    </div>
+                    <h2>Welcome Back</h2>
+                    <p>Sign in to continue building amazing forms</p>
+                </div>
+                <form class="auth-form" id="loginForm">
+                    <div class="input-group">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="loginEmail" placeholder="Email address" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="loginPassword" placeholder="Password" required>
+                    </div>
+                    <div class="auth-options">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="rememberMe">
+                            <span class="checkmark"></span>
+                            Remember me
+                        </label>
+                        <a href="#" class="forgot-link">Forgot password?</a>
+                    </div>
+                    <button type="submit" class="auth-btn">
+                        <span>Sign In</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </form>
+                <div class="auth-footer">
+                    <p>Don't have an account? <a href="#" id="showRegister">Sign up</a></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Register Page -->
+        <div id="registerPage" class="auth-page">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <div class="logo">
+                        <i class="fas fa-magic"></i>
+                        <span>FormCraft Pro</span>
+                    </div>
+                    <h2>Create Account</h2>
+                    <p>Join thousands of users building amazing forms</p>
+                </div>
+                <form class="auth-form" id="registerForm">
+                    <div class="input-group">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="registerName" placeholder="Full name" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="registerEmail" placeholder="Email address" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="registerPassword" placeholder="Password" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="confirmPassword" placeholder="Confirm password" required>
+                    </div>
+                    <div class="auth-options">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="agreeTerms" required>
+                            <span class="checkmark"></span>
+                            I agree to the <a href="#">Terms of Service</a>
+                        </label>
+                    </div>
+                    <button type="submit" class="auth-btn">
+                        <span>Create Account</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </form>
+                <div class="auth-footer">
+                    <p>Already have an account? <a href="#" id="showLogin">Sign in</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="app-container" id="appContainer" style="display: none;">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1><i class="fas fa-magic"></i> FormCraft Pro</h1>
+                    <div class="theme-selector">
+                        <button class="theme-btn active" data-theme="default">
+                            <i class="fas fa-palette"></i>
+                        </button>
+                        <button class="theme-btn" data-theme="dark">
+                            <i class="fas fa-moon"></i>
+                        </button>
+                        <button class="theme-btn" data-theme="neon">
+                            <i class="fas fa-bolt"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button id="saveBtn" class="btn btn-success">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                    <button id="previewBtn" class="btn btn-secondary">
+                        <i class="fas fa-eye"></i> Preview
+                    </button>
+                    <button id="exportBtn" class="btn btn-primary">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                    <button id="clearBtn" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Clear
+                    </button>
+                    <div class="user-menu">
+                        <div class="user-info">
+                            <span id="userName">Kumuda</span>
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <button id="logoutBtn" class="btn btn-outline">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar - Form Elements Palette -->
+            <aside class="sidebar">
+                <h3>Form Elements</h3>
+                <div class="elements-palette">
+                    <div class="element-item" draggable="true" data-type="text">
+                        <i class="fas fa-font"></i>
+                        <span>Text Input</span>
+                    </div>
+                    <div class="element-item" draggable="true" data-type="email">
+                        <i class="fas fa-envelope"></i>
+                        <span>Email</span>
+                    </div>
+                    <div class="element-item" draggable="true" data-type="password">
+                        <i class="fas fa-lock"></i>
+                        <span>Password</span>
+                    </div>
+                    <div class="element-item" draggable="true" data-type="number">
+                        <i class="fas fa-hashtag"></i>
+                        <span>Number</span>
+                    </div>
+                    <div class="element-item" draggable="true" data-type="textarea">
+                        <i class="fas fa-align-left"></i>
+                        <span>Textarea</span>
+                    </div>
+                    <div class="element-item" draggable="true" data-type="select">
+                        <i class="fas fa-list"></i>
+                        <span>Select</span>
+                    </div>
+                    <div class="element-item" draggable="true" data-type="checkbox">
+                        <i class="fas fa-check-square"></i>
+                        <span>Checkbox</span>
+                    </div>
+                    <div class="element-item" draggable="true" data-type="radio">
+                        <i class="fas fa-dot-circle"></i>
+                        <span>Radio</span>
+                    </div>
+                    <div class="element-item" draggable="true" data-type="date">
+                        <i class="fas fa-calendar"></i>
+                        <span>Date</span>
+                    </div>
+                    <div class="element-item" draggable="true" data-type="button">
+                        <i class="fas fa-hand-pointer"></i>
+                        <span>Button</span>
+                    </div>
+                    <div class="element-item" draggable="true" data-type="file">
+                        <i class="fas fa-upload"></i>
+                        <span>File Upload</span>
+                    </div>
+                    <div class="element-item" draggable="true" data-type="color">
+                        <i class="fas fa-palette"></i>
+                        <span>Color Picker</span>
+                    </div>
+                    <div class="element-item" draggable="true" data-type="range">
+                        <i class="fas fa-sliders-h"></i>
+                        <span>Range Slider</span>
+                    </div>
+                    <div class="element-item" draggable="true" data-type="url">
+                        <i class="fas fa-link"></i>
+                        <span>URL Input</span>
+                    </div>
+                    <div class="element-item" draggable="true" data-type="tel">
+                        <i class="fas fa-phone"></i>
+                        <span>Phone Number</span>
+                    </div>
+                    <div class="element-item" draggable="true" data-type="time">
+                        <i class="fas fa-clock"></i>
+                        <span>Time Picker</span>
+                    </div>
+                    <div class="element-item" draggable="true" data-type="datetime-local">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Date & Time</span>
+                    </div>
+                    <div class="element-item" draggable="true" data-type="search">
+                        <i class="fas fa-search"></i>
+                        <span>Search Input</span>
+                    </div>
+                    <div class="element-item" draggable="true" data-type="hidden">
+                        <i class="fas fa-eye-slash"></i>
+                        <span>Hidden Field</span>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Form Builder Area -->
+            <main class="form-builder">
+                <div class="form-container">
+                    <div id="dropZone" class="drop-zone">
+                        <div class="drop-zone-content">
+                            <i class="fas fa-plus-circle"></i>
+                            <p>Drag form elements here to build your form</p>
+                        </div>
+                        <div id="formElements" class="form-elements"></div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Properties Panel -->
+            <aside class="properties-panel">
+                <div class="panel-tabs">
+                    <button class="tab-btn active" data-tab="properties">Properties</button>
+                    <button class="tab-btn" data-tab="styling">Styling</button>
+                    <button class="tab-btn" data-tab="validation">Validation</button>
+                </div>
+                <div class="panel-content">
+                    <div id="propertiesContent" class="properties-content">
+                        <p class="no-selection">Select an element to edit its properties</p>
+                    </div>
+                    <div id="stylingContent" class="styling-content" style="display: none;">
+                        <p class="no-selection">Select an element to customize its styling</p>
+                    </div>
+                    <div id="validationContent" class="validation-content" style="display: none;">
+                        <p class="no-selection">Select an element to set validation rules</p>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Preview Modal -->
+        <div id="previewModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Form Preview</h2>
+                    <button id="closePreview" class="close-btn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="previewForm" class="preview-form"></form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Export Modal -->
+        <div id="exportModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Export Form</h2>
+                    <button id="closeExport" class="close-btn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="export-options">
+                        <button id="exportHtml" class="btn btn-primary">Export as HTML</button>
+                        <button id="exportJson" class="btn btn-secondary">Export as JSON</button>
+                    </div>
+                    <div id="exportContent" class="export-content"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
